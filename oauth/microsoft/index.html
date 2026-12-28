@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>BDR calendar</title><link rel="stylesheet" href="../../style.css">
+<style>body{text-align:center;margin-top:20vh}.big{font-size:22px;font-weight:600}</style></head><body>
+<p class="big" id="h">Connecting your calendar…</p>
+<p class="muted" id="p"></p>
+<script>
+// Plain forwarder: sends the browser on to the BDR's own server (its tunnel host rides in `state`).
+// Nothing is stored or sent anywhere else.
+const q = new URLSearchParams(location.search);
+const m = (q.get("state") || "").match(/^[a-f0-9]{32}\.([a-z0-9-]{3,63})$/);
+if (m) location.replace("https://" + m[1] + ".trycloudflare.com/oauth/microsoft/callback" + location.search);
+else { document.getElementById("h").textContent = "This link has expired."; document.getElementById("p").textContent = "Ask your BDR for a new one."; }
+</script>
+</body></html>
