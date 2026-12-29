@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Call your BDR</title><link rel="stylesheet" href="../style.css">
+<style>
+body{text-align:center;margin-top:16vh;padding:0 20px}
+.big{font-size:24px;font-weight:600;margin-bottom:6px}
+button{font:inherit;font-size:18px;border:0;border-radius:999px;padding:16px 34px;margin:10px 6px;cursor:pointer}
+#go{background:#16a34a;color:#fff}#end{background:#dc2626;color:#fff;display:none}#mute{background:#e5e7eb;display:none}
+#dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#9ca3af;margin-right:8px;vertical-align:middle}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js"
+  integrity="sha384-g+JnYDMRw2v8aUuqGfwPsYxX6Zm+G0OyBebeLZJV60vNdvpbiNvrywpMOVpM5j0b" crossorigin="anonymous"></script>
+</head><body>
+<p class="big" id="h">Talk to your BDR</p>
+<p class="muted" id="p">Tap start and allow your microphone.</p>
+<p><span id="dot"></span><span id="s">Not connected</span></p>
+<button id="go">Start call</button><button id="mute">Mute</button><button id="end">Hang up</button>
+<script>
+// The call's address and one-time token ride in the #fragment, which browsers never send to any server.
+// This page connects your browser to your BDR's call and nothing else; nothing is stored.
+const f = new URLSearchParams(location.hash.slice(1));
+const url = f.get("u"), token = f.get("t"), name = f.get("n") || "your BDR";
+history.replaceState(null, "", location.pathname);          // take the token out of the address bar
+const $ = (id) => document.getElementById(id);
+const set = (txt, color) => { $("s").textContent = txt; $("dot").style.background = color || "#9ca3af"; };
+let exp = 0; try { exp = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000; } catch {}
+if (!url || !/^wss:\/\/[a-z0-9.-]+$/i.test(url) || !token || (exp && Date.now() > exp)) {
+  $("h").textContent = "This call link has expired."; $("p").textContent = "Ask your BDR for a new one."; $("go").style.display = "none"; set("");
+} else {
+  $("h").textContent = `Talk to ${name}`;
+  const LK = window.LivekitClient;
+  const room = new LK.Room({ adaptiveStream: true, dynacast: true, audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  room.on(LK.RoomEvent.TrackSubscribed, (track) => { if (track.kind === "audio") document.body.appendChild(track.attach()); });
+  room.on(LK.RoomEvent.ParticipantConnected, () => set(`${name} is on`, "#16a34a"));
+  room.on(LK.RoomEvent.ActiveSpeakersChanged, (sp) => set(sp.some((x) => !x.isLocal) ? `${name} is talking` : `${name} is listening`, "#16a34a"));
+  room.on(LK.RoomEvent.Disconnected, () => { set("Call ended"); $("h").textContent = "Call ended"; $("p").textContent = "Your BDR will text you a summary."; $("end").style.display = $("mute").style.display = "none"; });
+  $("go").onclick = async () => {
+    $("go").disabled = true; set("Connecting…", "#f59e0b");
+    try {
+      await room.connect(url, token);
+      await room.localParticipant.setMicrophoneEnabled(true);
+      await room.startAudio();
+      $("go").style.display = "none"; $("end").style.display = $("mute").style.display = "inline-block";
+      $("p").textContent = "Talk normally. Pauses are fine.";
+      set(room.remoteParticipants.size ? `${name} is on` : `Waiting for ${name}…`, "#f59e0b");
+    } catch (e) {
+      $("go").disabled = false; set("Couldn't connect");
+      $("p").textContent = /Permission|NotAllowed/i.test(String(e)) ? "Your browser blocked the microphone. Allow it and tap start again." : "Check your connection and tap start again.";
+    }
+  };
+  $("mute").onclick = async () => { const on = room.localParticipant.isMicrophoneEnabled; await room.localParticipant.setMicrophoneEnabled(!on); $("mute").textContent = on ? "Unmute" : "Mute"; };
+  $("end").onclick = () => room.disconnect();
+}
+</script>
+</body></html>
