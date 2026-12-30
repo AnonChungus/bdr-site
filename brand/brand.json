@@ -1,0 +1,42 @@
+{
+  "name": "Mint Ledger",
+  "chosen": "2026-12-30",
+  "feel": "Calm, trustworthy, growth",
+  "font": {
+    "display": "DM Sans",
+    "body": "DM Sans",
+    "wordmark": "system sans (ui-sans-serif), weight 800, letter-spacing -0.02em"
+  },
+  "radius": "12px",
+  "color": {
+    "primary": "#12A26B",
+    "on-primary": "#FFFFFF",
+    "ink": "#0F2A21",
+    "paper": "#F7FAF6",
+    "night": "#0F2A21",
+    "soft": "#DDF5EA",
+    "line": "#DCE6DE",
+    "accent": "#3DDC97",
+    "muted": "#4E6359",
+    "faint": "#7F9188",
+    "warn": "#D98A1C",
+    "danger": "#D2463C"
+  },
+  "mark": {
+    "ring_a": [
+      "#3DDC97",
+      "#12A26B"
+    ],
+    "ring_b": [
+      "#B8F2D3",
+      "#0F7A55"
+    ],
+    "gradient": "linear-gradient(90deg,#0F3D2E,#12A26B,#3DDC97,#C9F7DF)"
+  },
+  "rules": [
+    "Wordmark is always BDR in the system sans, 800 weight.",
+    "Mark on light: mark.svg (glass) or mark-flat.svg. On dark or on the gradient: mark-white.svg. One colour print: mark-ink.svg.",
+    "Primary green is for actions and the one thing to look at; mint accent for highlights and charts, never for body text.",
+    "Clear space around the mark: a quarter of its width."
+  ]
+}

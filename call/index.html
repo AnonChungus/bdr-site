@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<title>Call your BDR</title><link rel="stylesheet" href="../style.css">
+<title>Call your BDR</title><link rel="icon" href="../brand/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css">
 <style>
 body{text-align:center;margin-top:16vh;padding:0 20px}
 .big{font-size:24px;font-weight:600;margin-bottom:6px}
 button{font:inherit;font-size:18px;border:0;border-radius:999px;padding:16px 34px;margin:10px 6px;cursor:pointer}
-#go{background:#16a34a;color:#fff}#end{background:#dc2626;color:#fff;display:none}#mute{background:#e5e7eb;display:none}
+#go{background:#12A26B;color:#fff}#end{background:#dc2626;color:#fff;display:none}#mute{background:#e5e7eb;display:none}
 #dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#9ca3af;margin-right:8px;vertical-align:middle}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js"
@@ -32,8 +32,8 @@ if (!url || !/^wss:\/\/[a-z0-9.-]+$/i.test(url) || !token || (exp && Date.now() 
   const LK = window.LivekitClient;
   const room = new LK.Room({ adaptiveStream: true, dynacast: true, audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   room.on(LK.RoomEvent.TrackSubscribed, (track) => { if (track.kind === "audio") document.body.appendChild(track.attach()); });
-  room.on(LK.RoomEvent.ParticipantConnected, () => set(`${name} is on`, "#16a34a"));
-  room.on(LK.RoomEvent.ActiveSpeakersChanged, (sp) => set(sp.some((x) => !x.isLocal) ? `${name} is talking` : `${name} is listening`, "#16a34a"));
+  room.on(LK.RoomEvent.ParticipantConnected, () => set(`${name} is on`, "#12A26B"));
+  room.on(LK.RoomEvent.ActiveSpeakersChanged, (sp) => set(sp.some((x) => !x.isLocal) ? `${name} is talking` : `${name} is listening`, "#12A26B"));
   room.on(LK.RoomEvent.Disconnected, () => { set("Call ended"); $("h").textContent = "Call ended"; $("p").textContent = "Your BDR will text you a summary."; $("end").style.display = $("mute").style.display = "none"; });
   $("go").onclick = async () => {
     $("go").disabled = true; set("Connecting…", "#f59e0b");
